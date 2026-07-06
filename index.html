@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4E8D0" />
+  <title>森林跑者 · Forest Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Inter:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- SVG filters reused across UI for the hand-drawn edge -->
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
+      </filter>
+      <filter id="rough-soft" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" />
+      </filter>
+      <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" />
+        <feColorMatrix values="0 0 0 0 0.22  0 0 0 0 0.16  0 0 0 0 0.10  0 0 0 0.08 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <main id="app">
+    <!-- ========== Start Screen ========== -->
+    <section class="screen screen--start" data-screen="start" data-active="true">
+      <div class="screen__bg" aria-hidden="true"></div>
+      <div class="screen__inner">
+        <div class="branch" aria-hidden="true">
+          <svg viewBox="0 0 200 80" width="180" height="72">
+            <path d="M10 60 Q 60 30 100 45 T 190 30" fill="none" stroke="#5C7A5A" stroke-width="2.4" stroke-linecap="round" filter="url(#rough-soft)" />
+            <path d="M40 50 q -8 -10 -16 -8 q 6 8 16 8 z" fill="#8FA86A" filter="url(#rough-soft)" />
+            <path d="M70 45 q 8 -12 18 -10 q -6 12 -18 10 z" fill="#7A9E5E" filter="url(#rough-soft)" />
+            <path d="M110 42 q -10 -10 -20 -6 q 8 10 20 6 z" fill="#8FA86A" filter="url(#rough-soft)" />
+            <path d="M140 38 q 10 -10 20 -6 q -8 10 -20 6 z" fill="#7A9E5E" filter="url(#rough-soft)" />
+            <circle cx="22" cy="58" r="3" fill="#E5B25D" />
+            <circle cx="180" cy="32" r="2.4" fill="#A8453F" />
+          </svg>
+        </div>
+
+        <p class="eyebrow">A hand-drawn forest run</p>
+        <h1 class="title">森林跑者</h1>
+        <p class="subtitle">Forest&nbsp;Runner</p>
+
+        <button class="btn btn--primary btn--start" data-action="start" type="button">
+          <span>开始奔跑</span>
+        </button>
+
+        <div class="highscore">
+          <span class="highscore__leaf" aria-hidden="true">❦</span>
+          <span class="highscore__label">最高分</span>
+          <span class="highscore__value" data-highscore="0">0</span>
+        </div>
+
+        <ul class="hint">
+          <li class="hint__item"><kbd>←</kbd><kbd>→</kbd> 或 <kbd>A</kbd><kbd>D</kbd> 移动</li>
+          <li class="hint__item">手机：点击屏幕左右半边</li>
+          <li class="hint__item">空格 / P 暂停</li>
+        </ul>
+
+        <button class="sound-toggle" data-action="toggle-sound" type="button" aria-label="切换音效">
+          <span data-sound-icon>♪</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== Game Screen ========== -->
+    <section class="screen screen--game" data-screen="game">
+      <header class="hud">
+        <div class="hud__cell hud__cell--score">
+          <span class="hud__label">分数</span>
+          <span class="hud__value" data-score>0</span>
+        </div>
+        <div class="hud__cell hud__cell--lives" data-lives>
+          <span class="hud__heart" aria-hidden="true">♥</span>
+          <span class="hud__heart" aria-hidden="true">♥</span>
+          <span class="hud__heart" aria-hidden="true">♥</span>
+        </div>
+        <div class="hud__cell hud__cell--distance">
+          <span class="hud__label">距离</span>
+          <span class="hud__value" data-distance>0</span><span class="hud__unit">m</span>
+        </div>
+        <button class="btn btn--icon btn--pause" data-action="pause" type="button" aria-label="暂停">‖</button>
+      </header>
+
+      <canvas class="canvas" data-canvas></canvas>
+
+      <div class="touch-hint" data-touch-hint aria-hidden="true">
+        <span>←</span><span>→</span>
+      </div>
+
+      <div class="pause-overlay" data-pause-overlay hidden>
+        <div class="pause-overlay__card">
+          <h3>暂停中</h3>
+          <button class="btn btn--primary" data-action="resume" type="button">继续</button>
+          <button class="btn btn--ghost" data-action="quit" type="button">放弃本局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Over Screen ========== -->
+    <section class="screen screen--over" data-screen="over">
+      <div class="screen__bg" aria-hidden="true"></div>
+      <div class="screen__inner">
+        <p class="eyebrow">本局结束</p>
+        <h2 class="title title--over">跑得不错</h2>
+
+        <div class="result">
+          <div class="result__row">
+            <span class="result__label">本局得分</span>
+            <span class="result__value" data-final-score>0</span>
+          </div>
+          <div class="result__row">
+            <span class="result__label">最高分</span>
+            <span class="result__value result__value--muted" data-final-high>0</span>
+          </div>
+          <div class="result__new" data-new-record hidden>
+            <span class="stamp">新纪录</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--primary" data-action="restart" type="button">再来一局</button>
+          <button class="btn btn--ghost" data-action="home" type="button">回到首页</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
